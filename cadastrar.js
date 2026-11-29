@@ -1,44 +1,46 @@
+const urlBackend = "http://localhost:3000"
 
-const urlBackend = "http://localhost:3000";
+const inputTitulo = document.getElementById("titulo")
+const inputArtista = document.getElementById("artista")
+const inputGenero = document.getElementById("genero")
+const inputAno = document.getElementById("ano")
+const inputDuracao = document.getElementById("duracao")
 
-const titulo = document.getElementById("titulo");
-const artista = document.getElementById("artista");
-const genero = document.getElementById("genero");
-const ano = document.getElementById("ano");
-const duracao = document.getElementById("duracao");
+const botaoCadastrar = document.getElementById("botaoCadastrar")
 
-const botaoCadastrar = document.getElementById("cadastrar");
+botaoCadastrar.addEventListener("click", cadastrarMusica)
 
-botaoCadastrar.addEventListener("click", async () => {
-
-    const musica = {
-        titulo: titulo.value,
-        artista: artista.value,
-        genero: genero.value,
-        ano: Number(ano.value),
-        duracao: Number(duracao.value)
-    };
-
-    try {
-        const resposta = await fetch(urlBackend, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(musica)
-        });
-
-        if (!resposta.ok) {
-            throw new Error("Erro ao cadastrar música");
-        }
-
-        alert("Música cadastrada com sucesso!");
-
-        window.location.href = "index.html";
-
-    } catch (erro) {
-        alert("Não foi possível cadastrar a música.");
-        console.error(erro);
+async function cadastrarMusica() {
+    if (
+        inputTitulo.value === "" ||
+        inputArtista.value === "" ||
+        inputGenero.value === "" ||
+        inputAno.value === "" ||
+        inputDuracao.value === ""
+    ) {
+        alert("Preencha todos os campos!")
+        return
     }
 
-});
+    const musica = {
+        titulo: inputTitulo.value,
+        artista: inputArtista.value,
+        genero: inputGenero.value,
+        ano: inputAno.valueAsNumber,
+        duracao: inputDuracao.valueAsNumber
+    }
+
+    const resposta = await fetch(`${urlBackend}/cadastrar`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(musica)
+    })
+
+    const respostaTransformada = await resposta.json()
+
+    alert(respostaTransformada.mensagem)
+
+    window.location.href = "index.html"
+}
