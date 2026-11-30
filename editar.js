@@ -1,75 +1,62 @@
+const urlBackend = "http://localhost:3000"
 
-const urlBackend = "http://localhost:3000";
+const parametros = new URLSearchParams(window.location.search)
+const id = parametros.get("id")
 
-const parametros = new URLSearchParams(window.location.search);
-const id = parametros.get("id");
+const inputTitulo = document.getElementById("titulo")
+const inputArtista = document.getElementById("artista")
+const inputGenero = document.getElementById("genero")
+const inputAno = document.getElementById("ano")
+const inputDuracao = document.getElementById("duracao")
 
-const titulo = document.getElementById("titulo");
-const artista = document.getElementById("artista");
-const genero = document.getElementById("genero");
-const ano = document.getElementById("ano");
-const duracao = document.getElementById("duracao");
-
-const botaoSalvar = document.getElementById("salvar");
+const botaoSalvar = document.getElementById("botaoSalvar")
 
 async function buscarMusica() {
+    const resposta = await fetch(`${urlBackend}/musica/${id}`)
+    const musica = await resposta.json()
 
-    try {
-        const resposta = await fetch(urlBackend);
-        const musicas = await resposta.json();
-
-        const musica = musicas.find((item) => item.id == id);
-
-        if (!musica) {
-            alert("Música não encontrada!");
-            return;
-        }
-
-        titulo.value = musica.titulo;
-        artista.value = musica.artista;
-        genero.value = musica.genero;
-        ano.value = musica.ano;
-        duracao.value = musica.duracao;
-
-    } catch (erro) {
-        alert("Erro ao buscar música.");
-        console.error(erro);
-    }
-
+    inputTitulo.value = musica.titulo
+    inputArtista.value = musica.artista
+    inputGenero.value = musica.genero
+    inputAno.value = musica.ano
+    inputDuracao.value = musica.duracao
 }
 
-botaoSalvar.addEventListener("click", async () => {
+buscarMusica()
 
-    const musicaAtualizada = {
-        titulo: titulo.value,
-        artista: artista.value,
-        genero: genero.value,
-        ano: Number(ano.value),
-        duracao: Number(duracao.value)
-    };
+botaoSalvar.addEventListener("click", salvarAlteracoes)
 
-    try {
-        const resposta = await fetch(`${urlBackend}/${id}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(musicaAtualizada)
-        });
-
-        if (!resposta.ok) {
-            throw new Error("Erro ao atualizar música");
-        }
-
-        alert("Música atualizada com sucesso!");
-
-        window.location.href = "index.html";
-
-    } catch (erro) {
-        alert("Não foi possível atualizar a música.");
-        console.error(erro);
+async function salvarAlteracoes() {
+    if (
+        inputTitulo.value === "" ||
+        inputArtista.value === "" ||
+        inputGenero.value === "" ||
+        inputAno.value === "" ||
+        inputDuracao.value === ""
+    ) {
+        alert("Preencha todos os campos!")
+        return
     }
 
-});
+    const musica = {
+        titulo: inputTitulo.value,
+        artista: inputArtista.value,
+        genero: inputGenero.value,
+        ano: inputAno.valueAsNumber,
+        duracao: inputDuracao.valueAsNumber
+    }
 
-buscarMusica();
+    const resposta = await fetch(`${urlBackend}/editar/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(musica)
+    })
+
+    const respostaTransformada = await resposta.json()
+
+    alert(respostaTransformada.mensagem)
+
+    window.location.href = "index.html"
+}
